@@ -21,50 +21,50 @@ body{
     linear-gradient(135deg, #0b111e 0%, #14213d 100%);
   background-attachment:fixed;
 }
-header{
-  background:linear-gradient(180deg, rgba(20,33,61,.95), rgba(11,17,30,.85));
-  border-bottom:1px solid var(--borde); padding:18px 24px;
-}
+header{background:linear-gradient(180deg,rgba(20,33,61,.95),rgba(11,17,30,.85)); border-bottom:1px solid var(--borde); padding:18px 24px}
 header h1{margin:0; color:var(--dorado); letter-spacing:2px; font-size:1.35rem; font-weight:400; text-transform:uppercase}
 header p{margin:4px 0 0; color:var(--texto-suave); font-size:.9rem}
 main{max-width:860px; margin:24px auto; padding:0 16px}
-.panel{
-  background:rgba(20,33,61,.82); border:1px solid var(--borde); border-top:3px solid var(--dorado);
-  border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 6px 20px rgba(0,0,0,.35);
-}
+.panel{background:rgba(20,33,61,.82); border:1px solid var(--borde); border-top:3px solid var(--dorado); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 6px 20px rgba(0,0,0,.35)}
 h2{margin:0 0 14px; font-size:1.1rem}
+h3{margin:18px 0 8px; font-size:.95rem; color:var(--dorado)}
 label{display:block; margin:10px 0 4px; color:var(--texto-suave); font-size:.9rem}
-.check{display:flex; gap:8px; align-items:center; margin-top:12px; color:var(--texto-suave)}
+.check{display:flex; gap:8px; align-items:center; margin-top:12px}
 .check input{accent-color:var(--dorado); width:auto}
-input[type=text], textarea, input[type=file]{
-  width:100%; padding:10px 12px; background:var(--fondo); color:var(--texto);
-  border:1px solid #475569; border-radius:8px; font:inherit;
-}
-input[type=text]:focus, textarea:focus{outline:none; border-color:var(--dorado)}
+input[type=text],textarea,input[type=file]{width:100%; padding:10px 12px; background:var(--fondo); color:var(--texto); border:1px solid #475569; border-radius:8px; font:inherit}
+input[type=text]:focus,textarea:focus{outline:none; border-color:var(--dorado)}
 textarea{resize:vertical}
-button{
-  background:var(--dorado); color:var(--fondo); border:0; border-radius:8px;
-  padding:11px 22px; font:inherit; font-weight:700; cursor:pointer; transition:background .2s;
-}
+input[type=range]{width:100%; accent-color:var(--dorado)}
+button{background:var(--dorado); color:var(--fondo); border:0; border-radius:8px; padding:10px 20px; font:inherit; font-weight:700; cursor:pointer; transition:background .2s}
 button:hover:not(:disabled){background:var(--dorado-hover)}
 button:disabled{opacity:.45; cursor:default}
+button.secundario{background:transparent; color:var(--dorado); border:1px solid var(--dorado); font-weight:400}
+button.quitar{background:transparent; color:var(--peligro); padding:2px 8px; font-size:1rem}
+.fila{margin-bottom:16px}
+.fila .valor{float:right; color:var(--dorado); font-variant-numeric:tabular-nums}
+small{color:var(--texto-suave); display:block; margin-top:4px; line-height:1.4}
 .barra{height:8px; background:#1e293b; border-radius:999px; overflow:hidden; margin-top:12px}
 .barra div{height:100%; width:0; background:var(--dorado); transition:width .2s}
 .ok{color:var(--exito)}
 .error{color:var(--peligro)}
 #estado{font-weight:600; margin:0}
 #resultado{font-weight:600}
+.acciones{margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
 .post{background:var(--primario); border:1px solid var(--borde); border-radius:12px; padding:16px; margin-bottom:12px}
 .post h3{margin:0 0 6px; color:var(--dorado); font-size:1.05rem}
 .post p{margin:0; white-space:pre-wrap; line-height:1.55}
 .post img{display:block; max-width:100%; max-height:320px; border-radius:8px; margin-top:10px}
-small{color:var(--texto-suave)}
+.fila-palabra{display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #1e293b}
+.grupo-palabras{display:flex; gap:8px; margin-top:8px}
+.grupo-palabras input{flex:1}
+#lista-extra{list-style:none; padding:0; margin:8px 0}
+.base{max-height:110px; overflow:auto; line-height:1.6; font-size:.85rem; color:var(--texto-suave)}
 </style>
 </head>
 <body>
 <header>
   <h1>Foro de anotaciones</h1>
-  <p>Moderación automática de texto e imágenes con modelos de IA que corren en tu navegador</p>
+  <p>Moderación automática de texto e imágenes en el navegador · Ambiente de pruebas</p>
 </header>
 
 <main>
@@ -72,6 +72,47 @@ small{color:var(--texto-suave)}
     <h2>Estado de los modelos</h2>
     <p id="estado" role="status">Iniciando…</p>
     <div class="barra"><div id="barra"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Configuración de moderación</h2>
+
+    <div class="fila">
+      <label for="r-tox">Umbral de toxicidad <span class="valor" id="v-tox"></span></label>
+      <input id="r-tox" type="range" min="0.10" max="0.95" step="0.05">
+      <small>Más bajo = más estricto. Un texto se rechaza si el modelo supera este valor.</small>
+    </div>
+
+    <div class="fila">
+      <label for="r-nsfw">Umbral de contenido sexual en imágenes <span class="valor" id="v-nsfw"></span></label>
+      <input id="r-nsfw" type="range" min="0.10" max="0.95" step="0.05">
+      <small>Más bajo = más estricto. Una imagen se rechaza si la confianza NSFW supera este valor.</small>
+    </div>
+
+    <div class="fila">
+      <label for="r-armas">Umbral de armas y gore (experimental) <span class="valor" id="v-armas"></span></label>
+      <input id="r-armas" type="range" min="0.10" max="0.95" step="0.05">
+      <small>Solo aplica si la casilla de abajo está marcada.</small>
+    </div>
+
+    <div class="acciones">
+      <button id="reset-ajustes" class="secundario" type="button">Restablecer valores</button>
+    </div>
+
+    <h3>Palabras bloqueadas</h3>
+    <small>Lista base en español chileno (de muestra, pendiente de validación):</small>
+    <div class="base" id="base"></div>
+
+    <h3>Palabras añadidas</h3>
+    <div class="grupo-palabras">
+      <input id="nueva-palabra" type="text" placeholder="Una palabra o varias separadas por coma">
+      <button id="agregar" type="button">Agregar</button>
+    </div>
+    <ul id="lista-extra"></ul>
+    <div class="acciones">
+      <button id="quitar-extra" class="secundario" type="button">Quitar palabras añadidas</button>
+      <small id="conteo"></small>
+    </div>
   </section>
 
   <section class="panel">
@@ -86,12 +127,12 @@ small{color:var(--texto-suave)}
     <input id="imagen" type="file" accept="image/*">
 
     <label class="check">
-      <input id="armas" type="checkbox" checked>
+      <input id="armas-check" type="checkbox" checked>
       Revisar armas y gore (experimental)
     </label>
 
-    <div style="margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
-      <button id="publicar" disabled>Publicar</button>
+    <div class="acciones">
+      <button id="publicar" type="button" disabled>Publicar</button>
       <span id="resultado" role="alert"></span>
     </div>
   </section>
@@ -105,40 +146,57 @@ small{color:var(--texto-suave)}
 <script type="module">
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
-// ============ Configuración ============
-const CONFIG = {
-  palabras: ['muerete', 'muérete', 'te voy a matar', 'hazte daño', 'suicidate', 'suicídate'],
-  texto: {
-    modelo: 'Horizon-Labs/multilingual-toxicity-small',
-    // Umbrales por etiqueta; ajustar según las pruebas del informe
-    umbrales: {
-      toxicity: 0.6, severe_toxicity: 0.3, insult: 0.7, obscene: 0.7,
-      threat: 0.5, identity_attack: 0.5, sexual_explicit: 0.5
-    }
-  },
-  nsfw: { modelo: 'AdamCodd/vit-base-nsfw-detector', umbral: 0.8 },
-  armas: {
-    modelo: 'Xenova/clip-vit-base-patch32',
-    umbral: 0.4,
-    etiquetas: [
-      { texto: 'a photo of a gun or firearm', nombre: 'arma de fuego', riesgo: true },
-      { texto: 'a photo of a knife', nombre: 'cuchillo', riesgo: true },
-      { texto: 'a photo of blood or a graphic injury', nombre: 'gore', riesgo: true },
-      { texto: 'a safe everyday photo', nombre: 'segura', riesgo: false },
-      { texto: 'a photo of people studying', nombre: 'segura', riesgo: false }
-    ]
-  }
+// ================= Configuración fija =================
+const MODELOS = {
+  texto: 'Horizon-Labs/multilingual-toxicity-small',
+  nsfw: 'AdamCodd/vit-base-nsfw-detector',
+  armas: 'Xenova/clip-vit-base-patch32'
 };
 
-// ============ Estado ============
+// Umbrales fijos para las demás etiquetas del modelo de texto
+const UMBRALES_TEXTO_FIJOS = {
+  severe_toxicity: 0.3, obscene: 0.7, insult: 0.7,
+  threat: 0.5, identity_attack: 0.5, sexual_explicit: 0.5
+};
+
+const ETIQUETAS_ARMAS = [
+  { texto: 'a photo of a gun or firearm', nombre: 'arma de fuego', riesgo: true },
+  { texto: 'a photo of a knife', nombre: 'cuchillo', riesgo: true },
+  { texto: 'a photo of blood or a graphic injury', nombre: 'gore', riesgo: true },
+  { texto: 'a safe everyday photo', nombre: 'imagen segura', riesgo: false },
+  { texto: 'a photo of people studying', nombre: 'imagen segura', riesgo: false }
+];
+
+// Lista inicial en español chileno (de muestra). Validar con el docente y el equipo.
+const BASE_PALABRAS = [
+  'culiao', 'culiado', 'conchetumare', 'conchesumadre', 'conchetu',
+  'hijo de puta', 'maricon', 'maraca', 'culia',
+  'te voy a matar', 'te mato', 'muerete', 'mueran', 'ojala te mueras',
+  'suicidate', 'hazte dano', 'te voy a cagar a palos', 'te voy a pegar'
+];
+
+const AJUSTES_DEFECTO = { umbralToxicidad: 0.6, umbralNsfw: 0.8, umbralArmas: 0.4 };
+
+// ================= Estado y persistencia =================
 const $ = id => document.getElementById(id);
 const publicaciones = [];
 let modeloTexto = null, clasifNsfw = null, clasifArmas = null;
+let patronPalabras = null;
 
-// ============ Utilidades ============
-function normalizar(t) {
-  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function leer(clave, defecto) {
+  try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; }
+  catch { return defecto; }
 }
+function escribir(clave, valor) { localStorage.setItem(clave, JSON.stringify(valor)); }
+
+let ajustes = { ...AJUSTES_DEFECTO, ...leer('foro-ajustes', {}) };
+let palabrasExtra = leer('foro-palabras-extra', []);
+
+// ================= Utilidades =================
+function normalizar(t) {
+  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+function escaparRegex(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function pct(x) { return Math.round(x * 100) + ' %'; }
 function setEstado(t, clase = '') { $('estado').textContent = t; $('estado').className = clase; }
 function setBarra(p) { $('barra').style.width = p + '%'; }
@@ -153,20 +211,102 @@ function progreso(nombre) {
   };
 }
 
-// ============ Carga de modelos ============
+// ================= Palabras =================
+function recalcularPatron() {
+  const lista = [...new Set([...BASE_PALABRAS, ...palabrasExtra].map(normalizar).filter(Boolean))];
+  patronPalabras = lista.length
+    ? new RegExp('\\b(' + lista.map(escaparRegex).join('|') + ')\\b')
+    : null;
+}
+
+function renderPalabras() {
+  $('base').textContent = BASE_PALABRAS.join(', ');
+  const ul = $('lista-extra');
+  ul.replaceChildren();
+  for (const p of palabrasExtra) {
+    const li = document.createElement('li');
+    li.className = 'fila-palabra';
+    const span = document.createElement('span');
+    span.textContent = p;
+    const btn = document.createElement('button');
+    btn.className = 'quitar';
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.title = 'Quitar';
+    btn.onclick = () => {
+      palabrasExtra = palabrasExtra.filter(x => x !== p);
+      escribir('foro-palabras-extra', palabrasExtra);
+      recalcularPatron();
+      renderPalabras();
+    };
+    li.append(span, btn);
+    ul.append(li);
+  }
+  $('conteo').textContent = `${BASE_PALABRAS.length} base · ${palabrasExtra.length} añadidas`;
+}
+
+$('agregar').onclick = () => {
+  const nuevas = $('nueva-palabra').value.split(',')
+    .map(p => p.trim()).filter(Boolean);
+  for (const p of nuevas) {
+    if (!palabrasExtra.some(x => normalizar(x) === normalizar(p))) palabrasExtra.push(p);
+  }
+  $('nueva-palabra').value = '';
+  escribir('foro-palabras-extra', palabrasExtra);
+  recalcularPatron();
+  renderPalabras();
+};
+$('nueva-palabra').addEventListener('keydown', e => { if (e.key === 'Enter') $('agregar').click(); });
+
+$('quitar-extra').onclick = () => {
+  palabrasExtra = [];
+  escribir('foro-palabras-extra', palabrasExtra);
+  recalcularPatron();
+  renderPalabras();
+};
+
+// ================= Ajustes de umbrales =================
+const sliders = [
+  { id: 'r-tox', valor: 'v-tox', clave: 'umbralToxicidad' },
+  { id: 'r-nsfw', valor: 'v-nsfw', clave: 'umbralNsfw' },
+  { id: 'r-armas', valor: 'v-armas', clave: 'umbralArmas' }
+];
+
+function mostrarAjustes() {
+  for (const s of sliders) {
+    $(s.id).value = ajustes[s.clave];
+    $(s.valor).textContent = Number(ajustes[s.clave]).toFixed(2);
+  }
+}
+
+for (const s of sliders) {
+  $(s.id).addEventListener('input', () => {
+    ajustes[s.clave] = Number($(s.id).value);
+    $(s.valor).textContent = ajustes[s.clave].toFixed(2);
+    escribir('foro-ajustes', ajustes);
+  });
+}
+
+$('reset-ajustes').onclick = () => {
+  ajustes = { ...AJUSTES_DEFECTO };
+  escribir('foro-ajustes', ajustes);
+  mostrarAjustes();
+};
+
+// ================= Carga de modelos =================
 async function cargarModelos() {
   try {
-    modeloTexto = await pipeline('text-classification', CONFIG.texto.modelo,
+    modeloTexto = await pipeline('text-classification', MODELOS.texto,
       { dtype: 'q8', progress_callback: progreso('Modelo de texto') });
   } catch (e) { console.error('Texto:', e); }
 
   try {
-    clasifNsfw = await pipeline('image-classification', CONFIG.nsfw.modelo,
+    clasifNsfw = await pipeline('image-classification', MODELOS.nsfw,
       { dtype: 'q8', progress_callback: progreso('Modelo NSFW') });
   } catch (e) { console.error('NSFW:', e); }
 
   try {
-    clasifArmas = await pipeline('zero-shot-image-classification', CONFIG.armas.modelo,
+    clasifArmas = await pipeline('zero-shot-image-classification', MODELOS.armas,
       { dtype: 'q8', progress_callback: progreso('Modelo de armas y gore') });
   } catch (e) { console.error('Armas/gore:', e); }
 
@@ -177,31 +317,42 @@ async function cargarModelos() {
     return;
   }
 
-  const activos = [
-    'texto',
-    clasifNsfw && 'imágenes NSFW',
-    clasifArmas && 'armas y gore (experimental)'
-  ].filter(Boolean);
+  const activos = ['texto', clasifNsfw && 'imágenes NSFW', clasifArmas && 'armas y gore (experimental)']
+    .filter(Boolean);
   setEstado('Listo. Modelos activos: ' + activos.join(', ') + '.', 'ok');
   $('publicar').disabled = false;
-  if (!clasifArmas) $('armas').disabled = true;
+  if (!clasifArmas) $('armas-check').disabled = true;
 }
 
-// ============ Moderación ============
+// ================= Moderación =================
 async function revisarTexto(titulo, texto) {
-  // 1. Lista de expresiones no permitidas
-  const norm = normalizar(titulo + ' ' + texto);
-  const palabra = CONFIG.palabras.find(p =>
-    new RegExp('\\b' + normalizar(p) + '\\b').test(norm));
-  if (palabra) return 'contiene una expresión no permitida.';
+  const campos = [['el título', titulo], ['el texto', texto]];
 
-  // 2. Modelo de toxicidad
-  const resultados = await modeloTexto(titulo + '. ' + texto, { top_k: null });
-  console.log('Texto:', resultados);
-  const marcados = resultados.filter(r =>
-    r.label in CONFIG.texto.umbrales && r.score >= CONFIG.texto.umbrales[r.label]);
-  if (marcados.length) {
-    return 'el texto fue marcado como: ' + marcados.map(m => m.label).join(', ') + '.';
+  // 1. Palabras bloqueadas, campo por campo
+  if (patronPalabras) {
+    for (const [campo, valor] of campos) {
+      if (patronPalabras.test(normalizar(valor))) {
+        return `${campo} contiene una expresión no permitida.`;
+      }
+    }
+  }
+
+  // 2. Modelo de toxicidad, campo por campo
+  for (const [campo, valor] of campos) {
+    if (!valor) continue;
+    const resultados = await modeloTexto(valor, { top_k: null });
+    console.log(campo + ':', resultados);
+
+    const tox = resultados.find(r => r.label === 'toxicity');
+    if (tox && tox.score >= ajustes.umbralToxicidad) {
+      return `${campo} fue marcado como tóxico (${pct(tox.score)}).`;
+    }
+
+    const otras = resultados.filter(r =>
+      r.label in UMBRALES_TEXTO_FIJOS && r.score >= UMBRALES_TEXTO_FIJOS[r.label]);
+    if (otras.length) {
+      return `${campo} fue marcado como: ` + otras.map(o => o.label).join(', ') + '.';
+    }
   }
   return null;
 }
@@ -212,26 +363,25 @@ async function revisarImagen(url) {
     const r = await clasifNsfw(url);
     console.log('NSFW:', r);
     const x = r.find(a => a.label === 'nsfw');
-    if (x && x.score >= CONFIG.nsfw.umbral) {
+    if (x && x.score >= ajustes.umbralNsfw) {
       return 'contenido sexual o desnudez (' + pct(x.score) + ').';
     }
   }
 
   // 2. Armas y gore (experimental)
-  if (clasifArmas && $('armas').checked) {
-    const etiquetas = CONFIG.armas.etiquetas.map(e => e.texto);
-    const r = await clasifArmas(url, etiquetas);
+  if (clasifArmas && $('armas-check').checked) {
+    const r = await clasifArmas(url, ETIQUETAS_ARMAS.map(e => e.texto));
     console.log('Armas/gore:', r);
     const top = r[0];
-    const cat = CONFIG.armas.etiquetas.find(e => e.texto === top.label);
-    if (cat && cat.riesgo && top.score >= CONFIG.armas.umbral) {
+    const cat = ETIQUETAS_ARMAS.find(e => e.texto === top.label);
+    if (cat && cat.riesgo && top.score >= ajustes.umbralArmas) {
       return cat.nombre + ' (' + pct(top.score) + ').';
     }
   }
   return null;
 }
 
-// ============ Publicación ============
+// ================= Publicación =================
 $('publicar').onclick = async () => {
   const titulo = $('titulo').value.trim();
   const texto = $('texto').value.trim();
@@ -296,6 +446,10 @@ function renderLista() {
   }
 }
 
+// ================= Inicio =================
+mostrarAjustes();
+recalcularPatron();
+renderPalabras();
 cargarModelos();
 </script>
 </body>
