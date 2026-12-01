@@ -11,6 +11,7 @@
   --borde:rgba(212,175,55,.25); --peligro:#ff9292; --exito:#8fe0b0;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
   margin:0; min-height:100vh; color:var(--texto);
   font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
@@ -58,7 +59,15 @@ small{color:var(--texto-suave); display:block; margin-top:4px; line-height:1.4}
 .grupo-palabras{display:flex; gap:8px; margin-top:8px}
 .grupo-palabras input{flex:1}
 #lista-extra{list-style:none; padding:0; margin:8px 0}
-.base{max-height:110px; overflow:auto; line-height:1.6; font-size:.85rem; color:var(--texto-suave)}
+.base{max-height:150px; overflow:auto; line-height:1.6; font-size:.85rem; color:var(--texto-suave)}
+summary{cursor:pointer; color:var(--dorado); font-size:1.1rem; font-weight:600; list-style:none; margin-bottom:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}
+details[open] summary::before{content:"▾ "}
+.tabs{display:flex; gap:6px; border-bottom:1px solid var(--borde); margin-bottom:16px}
+.tab{background:transparent; color:var(--texto-suave); border-radius:8px 8px 0 0; padding:10px 16px; font-weight:400; border-bottom:2px solid transparent}
+.tab:hover:not(:disabled){background:transparent; color:var(--dorado)}
+.tab.activa{color:var(--dorado); border-bottom-color:var(--dorado); font-weight:700}
 </style>
 </head>
 <body>
@@ -74,46 +83,50 @@ small{color:var(--texto-suave); display:block; margin-top:4px; line-height:1.4}
     <div class="barra"><div id="barra"></div></div>
   </section>
 
-  <section class="panel">
-    <h2>Configuración de moderación</h2>
+  <details class="panel" id="config" open>
+    <summary>Configuración de moderación</summary>
 
-    <div class="fila">
-      <label for="r-tox">Umbral de toxicidad <span class="valor" id="v-tox"></span></label>
-      <input id="r-tox" type="range" min="0.10" max="0.95" step="0.05">
-      <small>Más bajo = más estricto. Un texto se rechaza si el modelo supera este valor.</small>
+    <div class="tabs" role="tablist">
+      <button class="tab activa" data-tab="umbrales" role="tab" type="button">Umbrales</button>
+      <button class="tab" data-tab="palabras" role="tab" type="button">Palabras bloqueadas</button>
     </div>
 
-    <div class="fila">
-      <label for="r-nsfw">Umbral de contenido sexual en imágenes <span class="valor" id="v-nsfw"></span></label>
-      <input id="r-nsfw" type="range" min="0.10" max="0.95" step="0.05">
-      <small>Más bajo = más estricto. Una imagen se rechaza si la confianza NSFW supera este valor.</small>
+    <div id="tab-umbrales" class="contenido-tab">
+      <div class="fila">
+        <label for="r-tox">Umbral de toxicidad <span class="valor" id="v-tox"></span></label>
+        <input id="r-tox" type="range" min="0.10" max="0.95" step="0.05">
+        <small>Más bajo = más estricto. Un texto se rechaza si el modelo supera este valor.</small>
+      </div>
+      <div class="fila">
+        <label for="r-nsfw">Umbral de contenido sexual en imágenes <span class="valor" id="v-nsfw"></span></label>
+        <input id="r-nsfw" type="range" min="0.10" max="0.95" step="0.05">
+        <small>Más bajo = más estricto. Una imagen se rechaza si la confianza NSFW supera este valor.</small>
+      </div>
+      <div class="fila">
+        <label for="r-armas">Umbral de armas y gore (experimental) <span class="valor" id="v-armas"></span></label>
+        <input id="r-armas" type="range" min="0.10" max="0.95" step="0.05">
+        <small>Solo aplica si la casilla "Revisar armas y gore" está marcada.</small>
+      </div>
+      <div class="acciones">
+        <button id="reset-ajustes" class="secundario" type="button">Restablecer valores</button>
+      </div>
     </div>
 
-    <div class="fila">
-      <label for="r-armas">Umbral de armas y gore (experimental) <span class="valor" id="v-armas"></span></label>
-      <input id="r-armas" type="range" min="0.10" max="0.95" step="0.05">
-      <small>Solo aplica si la casilla de abajo está marcada.</small>
+    <div id="tab-palabras" class="contenido-tab" hidden>
+      <small>Lista base en español chileno (de muestra, pendiente de validación):</small>
+      <div class="base" id="base"></div>
+      <h3>Palabras añadidas</h3>
+      <div class="grupo-palabras">
+        <input id="nueva-palabra" type="text" placeholder="Una palabra o varias separadas por coma">
+        <button id="agregar" type="button">Agregar</button>
+      </div>
+      <ul id="lista-extra"></ul>
+      <div class="acciones">
+        <button id="quitar-extra" class="secundario" type="button">Quitar palabras añadidas</button>
+        <small id="conteo"></small>
+      </div>
     </div>
-
-    <div class="acciones">
-      <button id="reset-ajustes" class="secundario" type="button">Restablecer valores</button>
-    </div>
-
-    <h3>Palabras bloqueadas</h3>
-    <small>Lista base en español chileno (de muestra, pendiente de validación):</small>
-    <div class="base" id="base"></div>
-
-    <h3>Palabras añadidas</h3>
-    <div class="grupo-palabras">
-      <input id="nueva-palabra" type="text" placeholder="Una palabra o varias separadas por coma">
-      <button id="agregar" type="button">Agregar</button>
-    </div>
-    <ul id="lista-extra"></ul>
-    <div class="acciones">
-      <button id="quitar-extra" class="secundario" type="button">Quitar palabras añadidas</button>
-      <small id="conteo"></small>
-    </div>
-  </section>
+  </details>
 
   <section class="panel">
     <h2>Nueva anotación</h2>
@@ -292,6 +305,16 @@ $('reset-ajustes').onclick = () => {
   escribir('foro-ajustes', ajustes);
   mostrarAjustes();
 };
+
+// ================= Pestañas =================
+for (const btn of document.querySelectorAll('.tab')) {
+  btn.addEventListener('click', () => {
+    for (const b of document.querySelectorAll('.tab')) b.classList.toggle('activa', b === btn);
+    for (const c of document.querySelectorAll('.contenido-tab')) {
+      c.hidden = c.id !== 'tab-' + btn.dataset.tab;
+    }
+  });
+}
 
 // ================= Carga de modelos =================
 async function cargarModelos() {
